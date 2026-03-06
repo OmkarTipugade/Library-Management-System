@@ -4,48 +4,6 @@ A Java implementation of a Library Management System demonstrating **OOP princip
 
 ---
 
-## Project Structure
-
-```
-src/
-├── Main.java                          # Entry point & end-to-end demo
-├── entity/
-│   ├── Book.java                      # Book entity (title, author, ISBN, year, genre, copies)
-│   ├── Patron.java                    # Library member
-│   ├── BorrowRecord.java              # Lending transaction record
-│   ├── Branch.java                    # Library branch
-│   ├── BranchInventory.java           # Per-branch book inventory
-│   └── Reservation.java               # Reservation (PENDING/FULFILLED/CANCELLED)
-├── repository/
-│   ├── IBookRepository.java           # Book data access interface
-│   ├── BookRepository.java            # In-memory implementation
-│   ├── IPatronRepository.java         # Patron data access interface
-│   ├── PatronRepository.java          # In-memory implementation
-│   ├── IBorrowRepository.java         # Borrow record data access interface
-│   ├── BorrowRepository.java          # In-memory implementation
-│   ├── IBranchRepository.java         # Branch data access interface
-│   ├── BranchRepository.java          # In-memory implementation
-│   ├── IReservationRepository.java    # Reservation data access interface
-│   └── ReservationRepository.java     # In-memory implementation (FIFO)
-├── services/
-│   ├── BookServices.java              # Book CRUD & search
-│   ├── PatronService.java             # Patron CRUD & borrow history
-│   ├── IBorrowService.java            # Borrow/return service interface
-│   ├── BorrowService.java             # Borrow/return + observer + reservation hook
-│   ├── BranchService.java             # Branch management & book transfers
-│   ├── IReservationService.java       # Reservation service interface
-│   ├── ReservationService.java        # Reserve/cancel/fulfill reservations
-│   └── RecommendationService.java     # Genre-frequency recommendation engine
-├── observer/
-│   ├── BookAvailabilityObserver.java  # Observer interface
-│   └── AvailabilityLogger.java        # Logs availability changes to console
-└── notification/
-    ├── INotificationStrategy.java     # Notification strategy interface
-    └── ConsoleNotificationStrategy.java  # Prints notifications to console
-```
-
----
-
 ## Features
 
 | Feature                   | Description                                                             |
@@ -94,16 +52,3 @@ java -cp out Main
 ```
 
 Or open in **IntelliJ IDEA** / **Eclipse** and run `Main.java` directly.
-
----
-
-## Git History
-
-| Commit    | Description                                                                           |
-| --------- | ------------------------------------------------------------------------------------- |
-| `de536f7` | Core entities, BookServices, BorrowService, repositories, observer & strategy pattern |
-| next      | Patron Management (PatronService, updatePatron, borrow history)                       |
-| next      | Multi-Branch Support (BranchService, BranchInventory, transfer)                       |
-| next      | Reservation System (ReservationService, FIFO fulfillment, notification hook)          |
-| next      | Recommendation System (genre-frequency scoring, cold-start)                           |
-| next      | Full demo Main.java + README                                                          |
