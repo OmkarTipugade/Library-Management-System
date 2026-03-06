@@ -1,87 +1,94 @@
 package services;
 
 import entity.Book;
+import repository.IBookRepository;
 
-import java.util.ArrayList;
+import java.util.List;
 
+/**
+ * Service class for book-related operations.
+ *
+ * Refactored for SOLID compliance:
+ *  S – Single Responsibility: only handles book query/management logic.
+ *      Storage is now delegated to IBookRepository.
+ *  D – Dependency Inversion: depends on IBookRepository abstraction,
+ *      not on a concrete ArrayList or storage class.
+ *  I – Interface Segregation: this class does not absorb patron or borrow concerns.
+ */
 public class BookServices {
-    private static ArrayList<Book> books = new ArrayList<>();
-    private ArrayList<Book> res = new ArrayList<>();
 
-    public void printAllBooks() {
-        for (Book book : res) {
-            System.out.println(book);
-        }
-    }
+    // Injected via constructor — Dependency Inversion Principle
+    private final IBookRepository bookRepository;
 
-    public void findBookByTitle(String title) {
-        for (Book book : books) {
-            if (book.getTitle().equals(title)) {
-                res.add(book);
-            }
-        }
-        printAllBooks();
-    }
-
-    public void findBookByAuthor(String author) {
-        for (Book book : books) {
-            if (book.getAuthor().equals(author)) {
-                res.add(book);
-            }
-        }
-        printAllBooks();
-    }
-
-    public void findBookByIsbn(String isbn) {
-        for (Book book : books) {
-            if (book.getIsbn().equals(isbn)) {
-                res.add(book);
-            }
-        }
-        printAllBooks();
-    }
-
-    public void findBookByYear(int year) {
-        for (Book book : books) {
-            if (book.getYear() == year) {
-                res.add(book);
-            }
-        }
-        printAllBooks();
-    }
-    
-    public int getAvailableCopies(String isbn) {
-        for (Book book : books) {
-            if (book.getIsbn().equals(isbn)) {
-                return book.getAvailableCopies();
-            }
-        }
-        return -1;
-    }
-
-    public void updateAvailableCopies(String isbn, int availableCopies) {
-        for (Book book : books) {
-            if (book.getIsbn().equals(isbn)) {
-                book.setAvailableCopies(availableCopies);
-                break;
-            }
-        }
-    }
-
-    public int getBorrowedCopies(String isbn) {
-        for (Book book : books) {
-            if (book.getIsbn().equals(isbn)) {
-                return book.getTotalCopies() - book.getAvailableCopies();
-            }
-        }
-        return -1;
+    public BookServices(IBookRepository bookRepository) {
+        this.bookRepository = bookRepository;
     }
 
     public void addBook(Book book) {
-        books.add(book);
+        bookRepository.addBook(book);
+        System.out.println("[BOOK ADDED] " + book.getTitle()
+                + " (ISBN: " + book.getIsbn()
+                + ", Copies: " + book.getTotalCopies() + ")");
     }
 
-    public void removeBook(Book book) {
-        books.remove(book);
+    public void removeBook(String isbn) {
+        bookRepository.removeBook(isbn);
+        System.out.println("[BOOK REMOVED] ISBN: " + isbn);
+    }
+
+    /** Print all books in the catalogue. */
+    public void printAllBooks() {
+        List<Book> books = bookRepository.getAllBooks();
+        if (books.isEmpty()) {
+            System.out.println("[INFO] No books in the catalogue.");
+            return;
+        }
+        System.out.println("\n──── Library Catalogue (" + books.size() + " books) ────");
+        books.forEach(System.out::println);
+        System.out.println("─────────────────────────────────────────────────\n");
+    }
+
+    /** Find and print books matching a title. */
+    public void findBookByTitle(String title) {
+        List<Book> result = bookRepository.findByTitle(title);
+        printSearchResults("title = \"" + title + "\"", result);
+    }
+
+    /** Find and print books by a given author. */
+    public void findBookByAuthor(String author) {
+        List<Book> result = bookRepository.findByAuthor(author);
+        printSearchResults("author = \"" + author + "\"", result);
+    }
+
+    /** Find and print a book by ISBN. */
+    public void findBookByIsbn(String isbn) {
+        bookRepository.findByIsbn(isbn).ifPresentOrElse(
+                book -> System.out.println("[FOUND] " + book),
+                ()   -> System.out.println("[NOT FOUND] No book with ISBN: " + isbn)
+        );
+    }
+
+    /** Find and print books published in a given year. */
+    public void findBookByYear(int year) {
+        List<Book> result = bookRepository.findByYear(year);
+        printSearchResults("year = " + year, result);
+    }
+
+    /** Get the number of available copies for a book. */
+    public int getAvailableCopies(String isbn) {
+        return bookRepository.findByIsbn(isbn)
+                .map(Book::getAvailableCopies)
+                .orElse(-1);
+    }
+
+    // ── private helper ────────────────────────────────────────────────────────
+
+    private void printSearchResults(String query, List<Book> results) {
+        if (results.isEmpty()) {
+            System.out.println("[SEARCH] No books found for " + query);
+        } else {
+            System.out.println("[SEARCH] Books matching " + query + ":");
+            results.forEach(b -> System.out.println("  → " + b));
+        }
     }
 }
