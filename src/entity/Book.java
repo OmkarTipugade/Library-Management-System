@@ -7,14 +7,21 @@ public class Book {
     private int year;
     private int totalCopies;
     private int availableCopies;
+    private String genre;  // e.g. "Fiction", "Science", "History"
 
-    public Book(String title, String author, String isbn, int year, int totalCopies, int availableCopies) {
-        this.title = title;
-        this.author = author;
-        this.isbn = isbn;
-        this.year = year;
-        this.totalCopies = totalCopies;
+    public Book(String title, String author, String isbn, int year, int totalCopies, int availableCopies, String genre) {
+        this.title           = title;
+        this.author          = author;
+        this.isbn            = isbn;
+        this.year            = year;
+        this.totalCopies     = totalCopies;
         this.availableCopies = availableCopies;
+        this.genre           = genre;
+    }
+
+    /** Backwards-compatible constructor (defaults genre to "General"). */
+    public Book(String title, String author, String isbn, int year, int totalCopies, int availableCopies) {
+        this(title, author, isbn, year, totalCopies, availableCopies, "General");
     }
 
     public String getTitle() {
@@ -65,9 +72,18 @@ public class Book {
         this.availableCopies = availableCopies;
     }
 
+    public String getGenre() {
+        return genre;
+    }
+
+    public void setGenre(String genre) {
+        this.genre = genre;
+    }
+
     @Override
     public String toString() {
-        return "Book [title=" + title + ", author=" + author + ", isbn=" + isbn + ", year=" + year + ", totalCopies="
-                + totalCopies + ", availableCopies=" + availableCopies + "]";
+        return "Book [title=" + title + ", author=" + author + ", isbn=" + isbn + ", year=" + year
+                + ", genre=" + genre
+                + ", totalCopies=" + totalCopies + ", availableCopies=" + availableCopies + "]";
     }
 }
